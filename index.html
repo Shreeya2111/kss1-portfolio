@@ -98,7 +98,7 @@ body.nogl #tags{display:none}body.nogl .plist{display:grid!important;position:ab
 .rname b{display:block;font:600 18px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em;text-shadow:0 2px 14px #000}
 .rname span{font-size:12px;color:#d5dbe6;text-shadow:0 1px 6px #000}
 .mapw{position:absolute;left:14px;bottom:14px;z-index:5;width:260px;padding:8px 8px 7px;border-radius:16px;background:rgba(8,13,24,.72);border:1px solid rgba(94,231,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.mapw .mh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--amb)}
+.mapw .mh{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:0 4px 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--amb)}
 .mapw .mh span::before{content:'◈ ';}
 .mapw .mh b{font-weight:600;letter-spacing:.02em;color:#cfd6e2}
 #mini{display:block;width:100%;height:auto;border-radius:10px;background:rgba(0,0,0,.25)}
@@ -223,6 +223,42 @@ table.t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap
 #cv ul{margin:6px 0 0;padding-left:20px}
 #cv a{color:#1f45b8}
 #cv .btn{color:#16181d;border-color:#16181d}
+
+/* ---------- responsive ---------- */
+.touch .joy{display:block}.touch .help{display:none}
+.tt h1{font-size:clamp(56px,min(12vw,19vh),148px)}
+/* phones, portrait */
+@media(max-width:600px){
+ .rname{top:110px;left:12px;right:auto;transform:none;text-align:left;max-width:calc(100% - 210px)}.rname b{font-size:16px}.rname span{font-size:11.5px}
+ .tl{max-width:none;right:70px}.tl .btn{min-height:36px;padding:0 12px;font-size:13px}
+ .mapw{top:110px;right:10px;width:170px;padding:6px}.mapw .mh{font-size:10px;padding-bottom:4px}
+ .nexthud{bottom:200px;left:12px;right:12px;transform:none;max-width:none;font-size:12.5px;padding:8px 12px}.nexthud .mut{display:none}
+ .joy{left:50%;transform:translateX(-50%);bottom:40px}
+ .prompt{max-width:86vw;top:calc(50% + 24px)}
+ .ih{padding-right:66px!important}.ih kbd,.pk kbd{display:none}.pk{padding:18px 16px;padding-top:56px}.ip{max-height:calc(100svh - 20px)}
+ .chead{flex-direction:column;align-items:stretch;gap:8px;padding:12px 70px 0 12px}.chead h2{font-size:18px}.chead small{font-size:11.5px}.chead .glass{padding:8px 12px!important}.chead .row{flex-wrap:nowrap}
+ .guide .gb{max-width:94vw;padding:18px}
+ .tt p{font-size:16px}
+}
+/* short screens: phones in landscape, small laptops */
+@media(max-height:520px){
+ .rname b{font-size:15px}.rname span{display:none}
+ .mapw{top:auto;bottom:10px;left:10px;right:auto;width:150px;padding:5px}.mapw .lg{display:none}.mapw .mh{font-size:9px;letter-spacing:.04em;padding-bottom:3px}
+ .nexthud{bottom:10px;left:auto;right:12px;transform:none;font-size:12px;padding:5px 12px;max-width:calc(100% - 190px);white-space:normal}.nexthud .mut{display:none}
+ .help{display:none}.joy{left:auto;right:24px;bottom:62px;width:104px;height:104px}
+ .tl .btn{min-height:32px;font-size:12.5px;padding:0 10px}
+ .tt p{font-size:14px;margin-bottom:14px;max-width:52ch}.tt .k{font-size:11px}.tstat{display:none}
+ .chead h2{font-size:17px}.chead small{display:none}
+ .ip,.pk{max-height:calc(100svh - 16px)}.insp,.picker{padding:8px}
+ .guide .gb{max-height:calc(100svh - 20px);overflow:auto}
+}
+/* tablets */
+@media(min-width:601px) and (max-width:1100px) and (pointer:coarse){.mapw{top:auto;bottom:14px;left:14px;right:auto;width:220px}.nexthud{bottom:20px;left:auto;right:16px;transform:none}.joy{left:auto;right:30px;bottom:90px}}
+@media(min-width:601px) and (max-width:1100px){.touch .mapw{top:auto;bottom:14px;left:14px;right:auto;width:220px}.touch .nexthud{bottom:20px;left:auto;right:16px;transform:none}.touch .joy{left:auto;right:30px;bottom:90px}}
+@media(pointer:coarse) and (min-width:601px){.joy{left:auto;right:30px}}
+/* large and 4K screens: scale the interface so it doesn't look tiny */
+@media(min-width:1920px) and (min-height:1000px){.tl,.rname,.mapw,.nexthud,.help,.prompt,.snd,.chead,.tag,.pcard,.plist,.cfoot,.ip,.pk,.guide .gb,.tt,.tstat,.load>div,#cv>*{zoom:1.2}}
+@media(min-width:2400px) and (min-height:1300px){.tl,.rname,.mapw,.nexthud,.help,.prompt,.snd,.chead,.tag,.pcard,.plist,.cfoot,.ip,.pk,.guide .gb,.tt,.tstat,.load>div,#cv>*{zoom:1.5}}
 @media print{#title,#city,#room{display:none!important}#cv{position:static;display:block!important}#cv .row{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -475,7 +511,7 @@ const SPACE=(()=>{
    ST.rotation.y+=dt*(mode==='title'?.06:.012);pmesh.rotation.y=Math.sin(T*.04)*.07;cloud.rotation.y+=dt*.009;
    yaw+=(yawT-yaw)*.08;
    if(dock){const k=Math.min(1,(now-dock.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camPos.lerpVectors(dock.from,dock.to,e);camLook.lerpVectors(dock.fromL,dock.toL,e);if(k>=1){const cb=dock.cb;dock=null;cb()}}
-   else{const v=V[mode]||V.title;const base=v.pos.clone();const rot=new THREE.Matrix4().makeRotationY(mode==='city'?yaw:Math.sin(T*.05)*.08);base.applyMatrix4(rot);if(mode==='city')base.y+=pitchT*25;camPos.lerp(base,.045);camLook.lerp(v.look,.045)}
+   else{const v=V[mode]||V.title;const base=v.pos.clone();if(mode==='city'&&innerWidth<innerHeight)base.multiplyScalar(Math.min(2.4,1.15/(innerWidth/innerHeight)));const rot=new THREE.Matrix4().makeRotationY(mode==='city'?yaw:Math.sin(T*.05)*.08);base.applyMatrix4(rot);if(mode==='city')base.y+=pitchT*25;camPos.lerp(base,.045);camLook.lerp(mode==='city'&&innerWidth<innerHeight?v.look.clone().add(new THREE.Vector3(0,-13,0)):v.look,.045)}
    cam.position.copy(camPos);cam.lookAt(camLook);
    // pulses along route
    const tot=segs.length;pulses.forEach((g,i)=>{const u=((T*.06+i/pulses.length)%1)*tot,si=Math.floor(u),s=segs[si];s.curve.getPoint(u-si,g.position);g.material.opacity=.5+.5*Math.sin(T*4+i)});
@@ -761,7 +797,8 @@ let MINIBG=null;function drawMini(){const c=$('#mini'),g0=c.getContext('2d'),W=c
   g.save();g.translate(X(P.x),Z(P.z));g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(0,0);g.arc(0,0,38,-P.yaw-Math.PI/2-.55,-P.yaw-Math.PI/2+.55);g.closePath();g.fill();
   g.rotate(-P.yaw);g.fillStyle='#fff';g.beginPath();g.moveTo(0,-11);g.lineTo(7.5,7.5);g.lineTo(0,3.5);g.lineTo(-7.5,7.5);g.closePath();g.fill();g.restore()}
 function toast(t){const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,2200)}
-function resize(){if(!R3||!camera)return;R3.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+function roomFov(){const a=innerWidth/innerHeight;return a<1?Math.min(95,2*Math.atan(Math.tan(35*Math.PI/180)*1.25/Math.max(a,.45)*.62)*180/Math.PI+10):70}
+function resize(){if(!R3||!camera)return;R3.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=roomFov();camera.updateProjectionMatrix()}
 addEventListener('resize',()=>{resize();if(!$('#city').hidden)drawCity()});
 
 /* =====================================================================
@@ -771,11 +808,11 @@ let GEN=0;function enterRoom(id){if(scene||raf)stopRoom();const myGen=++GEN;cons
   $('#rnm').textContent=def.title;$('#rsub').textContent=def.where;
   setTimeout(()=>{if(myGen!==GEN)return;
    if(!R3){$('#load').innerHTML='<div><b>3D is unavailable</b><span>This browser has WebGL turned off. Use the CV view for the full details.</span></div>';return}
-   scene=new THREE.Scene();scene.background=COL(def.bg||'#0b0e14');scene.fog=new THREE.Fog(COL(def.bg||'#0b0e14'),18,40);camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,80);
+   scene=new THREE.Scene();scene.background=COL(def.bg||'#0b0e14');scene.fog=new THREE.Fog(COL(def.bg||'#0b0e14'),18,40);camera=new THREE.PerspectiveCamera(roomFov(),innerWidth/innerHeight,.05,80);
    ROOT=new THREE.Group();scene.add(ROOT);SOLIDS=[];STATIONS=[];ANIM=[];
    def.build();
    STATIONS.forEach(st=>st.hit.forEach(h=>h.traverse(o=>o.userData.st=st)));addExit();autoSolids();tameLights();addFloorNums();buildGuide();$('#nexthud')._mode='';
-   P.x=def.spawn[0];P.z=def.spawn[1];P.yaw=def.spawn[2];P.pitch=-.06;P.vx=P.vz=0;resize();
+   P.x=def.spawn[0];P.z=def.spawn[1];P.yaw=def.spawn[2];P.pitch=innerWidth<innerHeight?-.2:-.06;P.vx=P.vz=0;resize();
    visited[id]=visited[id]||{};saveVisited();prog();
    let last=performance.now();const loop=now=>{if(myGen!==GEN||!scene)return;raf=requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;const t=now/1000;
     if($('#insp').hidden&&$('#guide').hidden&&$('#picker').hidden)step(dt);updFocus(t);updGuide(t);ANIM.forEach(f=>f(t,dt));if(SHF>0){R3.shadowMap.needsUpdate=true;SHF--}R3.render(scene,camera);if(now-miniT>110){miniT=now;drawMini()}perf(dt)};
