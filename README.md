@@ -2,7 +2,7 @@
 
 My portfolio, built as a small space station you can walk around in.
 
-**Live:** https://ks-shreeya.vercel.app (update this once deployed)
+**Live:** https://ks-shreeya.vercel.app
 
 Each module docked to the station is a project or internship from my CV. You dock, walk inside, and the stations in the room show how that system actually works: my real code where the repo is public, and small working simulations of the main ideas.
 
