@@ -929,6 +929,13 @@ function perf(dt){if(!PF.pr)PF.pr=R3.getPixelRatio();PF.n++;PF.s+=dt;if(PF.n<45)
   if(avg>.024&&PF.pr>1){PF.pr=Math.max(1,PF.pr-.25);R3.setPixelRatio(PF.pr);resize()}else if(avg<.012&&PF.pr<Math.min(devicePixelRatio||1,1.5)){PF.pr=Math.min(Math.min(devicePixelRatio||1,1.5),PF.pr+.25);R3.setPixelRatio(PF.pr);resize()}}
 function stopRoom(){if(GAME3D)endGame3D();endTour(true);stopTalk();AV=null;cancelAnimationFrame(raf);raf=0;clearTimers();if(scene){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Object.values(MM).includes(o.material)&&!o.userData.keepMat){[].concat(o.material).forEach(m=>{if(m.map&&!Object.values(texCache).includes(m.map))m.map.dispose();m.dispose()})}});scene=null}focus=null;GUIDE=null;EXIT=null;RB={};BOOKGEO=null;$('#prompt').hidden=true;$('#guide').hidden=true;$('#picker').hidden=true}
 function prog(){const n=STATIONS.filter(s=>s.done).length;$('#prog').textContent=`${n} / ${STATIONS.length} inspected`}
+// keep the room title clear of the top-left buttons (their labels change, e.g. "Resume tour · stop 3 of 8")
+function fitHud(){const rm=$('#room');if(!rm||rm.hidden)return;const tl=rm.querySelector('.hud.tl'),rn=rm.querySelector('.hud.rname');if(!tl||!rn)return;rn.style.top='';const a=tl.getBoundingClientRect(),b=rn.getBoundingClientRect(),sb=$('#snd')?$('#snd').getBoundingClientRect():null;
+  const hit=r=>r&&r.width&&!(r.right<b.left-10||r.left>b.right+10||r.bottom<b.top-4||r.top>b.bottom+4);
+  if(hit(a)||hit(sb)){const z=parseFloat(getComputedStyle(rn).zoom)||1;rn.style.top=((Math.max(a.bottom,sb&&hit(sb)?sb.bottom:0)+8)/z)+'px'}
+  {const mw=$('#mapw');if(mw&&mw.offsetParent){mw.style.top='';const m=mw.getBoundingClientRect();if(m.top<innerHeight/2){const t2=tl.getBoundingClientRect(),r2=rn.getBoundingClientRect();let lim=0;[t2,r2].forEach(r=>{if(r.width&&r.left<m.right&&r.right>m.left&&r.top<m.bottom&&r.bottom>m.top)lim=Math.max(lim,r.bottom)});if(lim){const z=parseFloat(getComputedStyle(mw).zoom)||1;mw.style.top=((lim+8)/z)+'px'}}}}
+  const nh=$('#nexthud'),mw=$('#mapw');if(nh&&mw&&nh.offsetParent&&mw.offsetParent){nh.style.bottom='';const n=nh.getBoundingClientRect(),m=mw.getBoundingClientRect();if(n.width&&n.left<m.right+8&&n.right>m.left&&n.top<m.bottom&&n.bottom>m.top-8){const z=parseFloat(getComputedStyle(nh).zoom)||1;nh.style.bottom=((innerHeight-m.top+10)/z)+'px'}}}
+addEventListener('resize',fitHud);setInterval(fitHud,400);
 $('#toCity').onclick=()=>show('city');$('#modInfo').onclick=()=>openModuleInfo();$('#askAv').onclick=()=>summonAvatar();$('#briefAv').onclick=()=>{$('#guide').hidden=true;startBrief()};
 
 
@@ -1186,7 +1193,7 @@ function tourPlan(list){const n=list.map(s=>{let t=s.name.split(' · ')[0].repla
 const TOUR_SKIP=new Set(['chai','notes','trolley','auto','heat','wit','srv4','team','note']);
 let TOUR=null;const RESUME={};
 function updResume(){const b=$('#askAv'),c=$('#resumeChip');if(!room)return;const r=RESUME[room.id];const n=AV?STATIONS.filter(s=>!TOUR_SKIP.has(s.id)&&(!NARR[room.id]||NARR[room.id][s.id])).length:0;
-  if(b)b.textContent=r!=null?`▶ Resume tour · stop ${r+1} of ${n}`:'🙋 Tour with Shreeya';if(c){c.hidden=!(r!=null&&!TOUR&&AV);c.innerHTML=`Tour paused at stop ${r+1} of ${n}<button class="btn p s" id="rcGo">▶ Resume tour</button><button class="btn s" id="rcX" title="Forget">✕</button>`;const g=$('#rcGo');if(g){g.onclick=()=>resumeTour();$('#rcX').onclick=()=>{delete RESUME[room.id];updResume()}}}}
+  if(b)b.textContent=r!=null?`▶ Resume tour · stop ${r+1} of ${n}`:'🙋 Tour with Shreeya';setTimeout(fitHud,0);if(c){c.hidden=!(r!=null&&!TOUR&&AV);c.innerHTML=`Tour paused at stop ${r+1} of ${n}<button class="btn p s" id="rcGo">▶ Resume tour</button><button class="btn s" id="rcX" title="Forget">✕</button>`;const g=$('#rcGo');if(g){g.onclick=()=>resumeTour();$('#rcX').onclick=()=>{delete RESUME[room.id];updResume()}}}}
 function resumeTour(){const r=RESUME[room.id];if(r==null){startTour();return}startTour(r)}
 function tourLines(st){const n=NARR[room.id]&&NARR[room.id][st.id];if(n)return n.slice();const d=ROOMS[room.id].ins[st.id];if(!d)return[];const txt=d.what.replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();
   const sents=txt.split(/(?<=[.!?])\s+(?=[A-Z0-9“"(])/).map(s=>s.trim()).filter(Boolean);
