@@ -335,7 +335,7 @@ body.touring #iB .sim{pointer-events:none}body.touring .ih::after{content:'Shree
     <p>An orbital research station. Every module docked to it is something I built. Step inside and see how each system really works.</p>
     <div class="row"><button class="btn p" id="enter">Dock with the station</button><button class="btn" data-cv>CV only</button></div>
   </div>
-  <div class="tstat" aria-hidden="true"><div>MODULES <b>8</b></div><div>ORBIT <b>412 km</b></div><div>CREW <b>1</b></div><div>STATUS <b style="color:var(--ok)">ALL SYSTEMS NOMINAL</b></div></div>
+  <div class="tstat" aria-hidden="true"><div>MODULES <b>10</b></div><div>ORBIT <b>412 km</b></div><div>CREW <b>1</b></div><div>STATUS <b style="color:var(--ok)">ALL SYSTEMS NOMINAL</b></div></div>
 </section>
 
 <!-- ================= STATION MAP ================= -->
@@ -630,7 +630,7 @@ const SPACE=(()=>{
   const note=m=>{let n=$('#mnote');if(!n){n=document.createElement('div');n.id='mnote';n.style.cssText='position:fixed;top:64px;right:16px;z-index:60;max-width:300px;padding:8px 12px;border-radius:10px;background:rgba(40,12,12,.92);border:1px solid rgba(255,122,102,.5);color:#ffd5cd;font:500 12.5px Inter,sans-serif';document.body.appendChild(n)}n.textContent=m;n.hidden=false;clearTimeout(n._t);n._t=setTimeout(()=>n.hidden=true,6000)};
   let alt=0;a.addEventListener('error',()=>{if(!alt){alt=1;a.src='bgm.mp3';a.load();if(!a.muted)a.play().catch(()=>{})}else note('Music file could not be loaded (BGM.mp3). Check it is uploaded next to index.html.')});
   a.addEventListener('playing',()=>{const n=$('#mnote');if(n)n.hidden=true});
-  let touched=false,warned=0;const start=()=>{touched=true;if(a.paused&&!a.muted)a.play().catch(e=>{if(e&&e.name==='NotAllowedError'&&warned++<2)note('The browser blocked the music. Click the speaker icon to start it.');else if(e&&e.name==='NotSupportedError')note('This browser could not play the music file.')});const gt=$('#gate');if(gt)gt.remove()};
+  let touched=false,warned=0;const start=()=>{touched=true;if(a.paused&&!a.muted)a.play().catch(e=>{if(e&&e.name==='NotAllowedError'&&warned++<2)note('The browser blocked the music. Click the speaker icon to start it.');else if(e&&e.name==='NotSupportedError')note('Music file not found next to this page (BGM.mp3). Upload it beside index.html.')});const gt=$('#gate');if(gt)gt.remove()};
   setInterval(()=>{if(touched&&a.paused&&!a.muted&&!document.hidden)a.play().catch(()=>{})},2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&touched&&!a.muted)a.play().catch(()=>{})});['pointerdown','keydown','touchend','click'].forEach(t=>addEventListener(t,start,{capture:true}));
   if(!muted&&vol>0){const p=a.play();if(p&&p.catch)p.catch(()=>{const gt=document.createElement('div');gt.id='gate';gt.innerHTML='<div class="gp"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M11 5 6 9H3v6h3l5 4z"/></svg>Click anywhere to begin · sound on</div>';document.body.appendChild(gt);gt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();start()},{capture:true})})}
   b.onclick=e=>{e.stopPropagation();if(a.paused)muted=false;else muted=!muted;if(!muted&&vol==0)vol=45,v.value=45;apply();start()};
@@ -2657,9 +2657,11 @@ ROOMS.olist={title:'Predicting Late Deliveries',where:'Delivery Hub · Module 2'
    for(let i=0;i<7;i++){const sz=.3+(i%3)*.08;const p=new THREE.Group();CG.add(p);const m=new THREE.Mesh(new THREE.BoxGeometry(sz,sz*.8,sz),box);m.castShadow=true;p.add(m);const t=new THREE.Mesh(new THREE.BoxGeometry(sz+.004,.02,.06),tape);t.position.y=sz*.4;p.add(t);p.userData.s=sz;pcs.push(p)}
    SOLIDS.push({x:-1*RSCALE,z:-5.6*RSCALE,w:L+.2,d:1.2,noScale:1});
    ANIM.push(t=>{bt.offset.x=-(t*.6/L*8)%1;pcs.forEach((p,i)=>{p.position.set(-run/2+((t*.6+i*run/7)%run),.78+p.userData.s*.4,(i%2?.12:-.1))})})}
-  // the on-time parcel
-  {const g=new THREE.Group();ROOT.add(g);g.position.set(-7.4,0,4.6);g.rotation.y=.5;B(.9,.12,.9,mat('plt','#7a5a32',{roughness:.9}),0,0,0,{p:g});B(.7,.6,.7,mat('parcel','#c9965a',{roughness:.85}),0,.12,0,{p:g});B(.71,.03,.12,mat('tape','#e8d3a8'),0,.72,0,{p:g});
-   const tag=label(['LATE?','arrived on the promised day'],.5,.26,0,.45,.36,0,{bg:'#fff4d6',fg:'#9a2a1a',f1:'800 70px Inter',f2:'500 30px Inter',lh:74,res:160});g.add(tag);SOLIDS.push({x:-7.4,z:4.6,w:1,d:1})}
+  // the on-time parcel, turned to face whoever walks up to its station, with a sign that always faces the visitor
+  {const g=new THREE.Group();ROOT.add(g);g.position.set(-7.4,0,4.6);g.rotation.y=2.2;B(.9,.12,.9,mat('plt','#7a5a32',{roughness:.9}),0,0,0,{p:g});B(.7,.6,.7,mat('parcel','#c9965a',{roughness:.85}),0,.12,0,{p:g});B(.71,.03,.12,mat('tape','#e8d3a8'),0,.72,0,{p:g});
+   const tag=label(['LATE?','arrived on the promised day'],.5,.26,0,.45,.36,0,{bg:'#fff4d6',fg:'#9a2a1a',f1:'800 70px Inter',f2:'500 30px Inter',lh:74,res:160});g.add(tag);tag.position.set(0,.45,.36);SOLIDS.push({x:-7.4,z:4.6,w:1,d:1});
+   const sign=label(['Marked LATE · arrived on time','1,292 parcels like me'],1.4,.3,-7.4,2.05,4.6,0,{bg:'#123524',fg:'#eafff1',f1:'800 56px Inter',f2:'500 34px Inter',lh:62,res:130});
+   const wp=new THREE.Vector3();ANIM.push(()=>{if(!camera)return;sign.getWorldPosition(wp);sign.lookAt(camera.position.x,wp.y,camera.position.z);sign.position.y=2.05+Math.sin(performance.now()/700)*.03})}
   // floor lane markings
   {const ym=mat('lane','#f2c21c',{roughness:.6});[[-4.2,0,.1,D-2.4],[4.2,1.5,.1,8.4]].forEach(([x,z,w,d])=>B(w,.006,d,ym,x,0,z,{cast:false,round:false}));B(8,.006,.1,ym,-1,0,-4.6,{cast:false,round:false})}
   // route table: deliveries leaving São Paulo, risky destinations glow amber
